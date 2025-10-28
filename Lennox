@@ -1,0 +1,460 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI-Chat ROI-Rechner</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 40px 30px;
+            text-align: center;
+        }
+        
+        .header h1 {
+            font-size: 32px;
+            margin-bottom: 10px;
+        }
+        
+        .header p {
+            font-size: 18px;
+            opacity: 0.9;
+        }
+        
+        .content {
+            padding: 40px 30px;
+        }
+        
+        .business-type {
+            margin-bottom: 30px;
+        }
+        
+        .business-type label {
+            display: block;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .business-buttons {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 10px;
+        }
+        
+        .business-btn {
+            padding: 15px 20px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-size: 14px;
+            font-weight: 600;
+            color: #555;
+        }
+        
+        .business-btn:hover {
+            border-color: #667eea;
+            background: #f8f9ff;
+        }
+        
+        .business-btn.active {
+            border-color: #667eea;
+            background: #667eea;
+            color: white;
+        }
+        
+        .input-group {
+            margin-bottom: 25px;
+        }
+        
+        .input-group label {
+            display: block;
+            font-size: 15px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            color: #333;
+        }
+        
+        .input-group input {
+            width: 100%;
+            padding: 12px 15px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+        
+        .input-group input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+        
+        .calculate-btn {
+            width: 100%;
+            padding: 18px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s;
+            margin-top: 20px;
+        }
+        
+        .calculate-btn:hover {
+            transform: translateY(-2px);
+        }
+        
+        .results {
+            margin-top: 40px;
+            padding: 30px;
+            background: linear-gradient(135deg, #f8f9ff 0%, #fff5f5 100%);
+            border-radius: 15px;
+            display: none;
+        }
+        
+        .results.show {
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .result-item {
+            margin-bottom: 25px;
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+        
+        .result-item:last-child {
+            margin-bottom: 0;
+        }
+        
+        .result-label {
+            font-size: 14px;
+            color: #666;
+            margin-bottom: 5px;
+        }
+        
+        .result-value {
+            font-size: 28px;
+            font-weight: 700;
+            color: #333;
+        }
+        
+        .result-value.highlight {
+            color: #e74c3c;
+        }
+        
+        .result-value.positive {
+            color: #27ae60;
+        }
+        
+        .comparison {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-top: 20px;
+        }
+        
+        .comparison-item {
+            padding: 20px;
+            background: white;
+            border-radius: 10px;
+            text-align: center;
+        }
+        
+        .comparison-item.before {
+            border: 2px solid #e74c3c;
+        }
+        
+        .comparison-item.after {
+            border: 2px solid #27ae60;
+        }
+        
+        .comparison-title {
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            color: #666;
+        }
+        
+        .comparison-value {
+            font-size: 24px;
+            font-weight: 700;
+        }
+        
+        .cta {
+            margin-top: 30px;
+            padding: 25px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            text-align: center;
+            color: white;
+        }
+        
+        .cta h3 {
+            font-size: 22px;
+            margin-bottom: 15px;
+        }
+        
+        .cta-btn {
+            padding: 15px 40px;
+            background: white;
+            color: #667eea;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+        
+        .cta-btn:hover {
+            transform: scale(1.05);
+        }
+        
+        .info-box {
+            margin-top: 20px;
+            padding: 15px;
+            background: #fff3cd;
+            border-left: 4px solid #ffc107;
+            border-radius: 5px;
+            font-size: 14px;
+            color: #856404;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>💰 AI-Chat ROI-Rechner</h1>
+            <p>Berechne, wie viel Umsatz du aktuell verlierst</p>
+        </div>
+        
+        <div class="content">
+            <div class="business-type">
+                <label>Wähle deine Branche:</label>
+                <div class="business-buttons">
+                    <button class="business-btn" data-type="coach">Coach/Berater</button>
+                    <button class="business-btn" data-type="agentur">Agentur</button>
+                    <button class="business-btn" data-type="dienstleister">Dienstleister</button>
+                    <button class="business-btn" data-type="ecommerce">E-Commerce</button>
+                </div>
+            </div>
+            
+            <div class="input-group">
+                <label>Website-Besucher pro Monat</label>
+                <input type="number" id="visitors" placeholder="z.B. 2000" value="">
+            </div>
+            
+            <div class="input-group">
+                <label>Aktuelle Conversion-Rate (% der Besucher die anfragen)</label>
+                <input type="number" id="conversionRate" placeholder="z.B. 2" step="0.1" value="">
+            </div>
+            
+            <div class="input-group">
+                <label>Wie viele Anfragen werden zu zahlenden Kunden? (%)</label>
+                <input type="number" id="closingRate" placeholder="z.B. 30" step="1" value="">
+            </div>
+            
+            <div class="input-group">
+                <label>Durchschnittlicher Auftragswert (€)</label>
+                <input type="number" id="orderValue" placeholder="z.B. 1500" value="">
+            </div>
+            
+            <button class="calculate-btn" onclick="calculate()">🚀 Jetzt berechnen</button>
+            
+            <div class="info-box">
+                💡 <strong>Tipp:</strong> Wähle zuerst deine Branche aus – wir füllen dann realistische Durchschnittswerte für dich ein!
+            </div>
+            
+            <div class="results" id="results">
+                <h2 style="margin-bottom: 20px; color: #333;">📊 Deine Analyse:</h2>
+                
+                <div class="result-item">
+                    <div class="result-label">Aktuelle Anfragen pro Monat</div>
+                    <div class="result-value" id="currentLeads">-</div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="result-label">Verpasste Anfragen (außerhalb Geschäftszeiten, keine Antwort)</div>
+                    <div class="result-value highlight" id="missedLeads">-</div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="result-label">💸 Entgangener Umsatz pro Monat</div>
+                    <div class="result-value highlight" id="lostRevenue">-</div>
+                </div>
+                
+                <div class="result-item">
+                    <div class="result-label">📅 Das sind pro Jahr</div>
+                    <div class="result-value highlight" id="yearlyLoss">-</div>
+                </div>
+                
+                <div class="comparison">
+                    <div class="comparison-item before">
+                        <div class="comparison-title">❌ Ohne AI-Chat</div>
+                        <div class="comparison-value" style="color: #e74c3c;" id="beforeRevenue">-</div>
+                        <div style="font-size: 12px; margin-top: 5px; color: #666;">Monatsumsatz</div>
+                    </div>
+                    <div class="comparison-item after">
+                        <div class="comparison-title">✅ Mit AI-Chat</div>
+                        <div class="comparison-value" style="color: #27ae60;" id="afterRevenue">-</div>
+                        <div style="font-size: 12px; margin-top: 5px; color: #666;">Monatsumsatz</div>
+                    </div>
+                </div>
+                
+                <div class="result-item" style="border-left-color: #27ae60; background: #f0fdf4;">
+                    <div class="result-label">🎯 Potenzielle Umsatzsteigerung mit AI-Chat-Setter</div>
+                    <div class="result-value positive" id="potential">-</div>
+                    <div style="font-size: 14px; margin-top: 10px; color: #666;">
+                        durch 24/7 Erreichbarkeit, sofortige Antworten & automatische Qualifizierung
+                    </div>
+                </div>
+                
+                <div class="cta">
+                    <h3>🎁 Erhalte deine detaillierte Analyse als PDF</h3>
+                    <p style="margin-bottom: 20px; opacity: 0.9;">+ kostenloses 15-Min Strategie-Gespräch</p>
+                    <button class="cta-btn" onclick="alert('Hier würde die Email-Eingabe & Kalenderbuchung kommen!')">Ja, ich will mein Potenzial nutzen!</button>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        // Beispieldaten nach Branche
+        const industryData = {
+            coach: {
+                visitors: 1500,
+                conversionRate: 2.5,
+                closingRate: 35,
+                orderValue: 2500
+            },
+            agentur: {
+                visitors: 3000,
+                conversionRate: 1.8,
+                closingRate: 25,
+                orderValue: 5000
+            },
+            dienstleister: {
+                visitors: 2500,
+                conversionRate: 3.0,
+                closingRate: 40,
+                orderValue: 1200
+            },
+            ecommerce: {
+                visitors: 5000,
+                conversionRate: 2.0,
+                closingRate: 20,
+                orderValue: 150
+            }
+        };
+        
+        // Branche auswählen
+        document.querySelectorAll('.business-btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                document.querySelectorAll('.business-btn').forEach(b => b.classList.remove('active'));
+                this.classList.add('active');
+                
+                const type = this.dataset.type;
+                const data = industryData[type];
+                
+                document.getElementById('visitors').value = data.visitors;
+                document.getElementById('conversionRate').value = data.conversionRate;
+                document.getElementById('closingRate').value = data.closingRate;
+                document.getElementById('orderValue').value = data.orderValue;
+            });
+        });
+        
+        function calculate() {
+            const visitors = parseFloat(document.getElementById('visitors').value);
+            const conversionRate = parseFloat(document.getElementById('conversionRate').value) / 100;
+            const closingRate = parseFloat(document.getElementById('closingRate').value) / 100;
+            const orderValue = parseFloat(document.getElementById('orderValue').value);
+            
+            if (!visitors || !conversionRate || !closingRate || !orderValue) {
+                alert('Bitte fülle alle Felder aus!');
+                return;
+            }
+            
+            // Berechnungen
+            const currentLeads = Math.round(visitors * conversionRate);
+            
+            // Annahme: 60% der potenziellen Anfragen gehen verloren 
+            // (außerhalb Geschäftszeiten, langsame Antwort, keine Live-Hilfe)
+            const potentialLeads = Math.round(visitors * conversionRate * 2.5); // 150% mehr möglich
+            const missedLeads = potentialLeads - currentLeads;
+            
+            const currentCustomers = Math.round(currentLeads * closingRate);
+            const currentRevenue = currentCustomers * orderValue;
+            
+            const potentialCustomers = Math.round(potentialLeads * closingRate);
+            const potentialRevenue = potentialCustomers * orderValue;
+            
+            const lostRevenue = potentialRevenue - currentRevenue;
+            const yearlyLoss = lostRevenue * 12;
+            
+            // Ergebnisse anzeigen
+            document.getElementById('currentLeads').textContent = currentLeads + ' Anfragen';
+            document.getElementById('missedLeads').textContent = missedLeads + ' Anfragen';
+            document.getElementById('lostRevenue').textContent = formatCurrency(lostRevenue);
+            document.getElementById('yearlyLoss').textContent = formatCurrency(yearlyLoss);
+            document.getElementById('beforeRevenue').textContent = formatCurrency(currentRevenue);
+            document.getElementById('afterRevenue').textContent = formatCurrency(potentialRevenue);
+            document.getElementById('potential').textContent = '+' + formatCurrency(lostRevenue) + '/Monat';
+            
+            document.getElementById('results').classList.add('show');
+            document.getElementById('results').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+        
+        function formatCurrency(value) {
+            return new Intl.NumberFormat('de-DE', {
+                style: 'currency',
+                currency: 'EUR',
+                maximumFractionDigits: 0
+            }).format(value);
+        }
+    </script>
+</body>
+</html>
